@@ -13,11 +13,13 @@ public class EmployeeController : Controller
 {
     private readonly AppDbContext _db;
     private readonly ITestSessionService _tests;
+    private readonly IWebHostEnvironment _environment;
 
-    public EmployeeController(AppDbContext db, ITestSessionService tests)
+    public EmployeeController(AppDbContext db, ITestSessionService tests, IWebHostEnvironment environment)
     {
         _db = db;
         _tests = tests;
+        _environment = environment;
     }
 
     // ── Auth check helper ─────────────────────────────────────────
@@ -459,8 +461,9 @@ if (hasQuestions && !evaluationDone)
     // ── POST: /Employee/UpdateProfile ─────────────────────────────
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [RequireRole(AppRoles.Employee)]
-    public async Task<IActionResult> UpdateProfile(User model)
+    // Every logged-in role reaches this page from "My Profile", so every role may save it
+    [RequireRole(AppRoles.Employee, AppRoles.CourseManager, AppRoles.Raam, AppRoles.ResourcePerson, AppRoles.Admin)]
+    public async Task<IActionResult> UpdateProfile(User model, IFormFile? profilePhoto)
     {
 
         var userId = GetUserId();
@@ -474,6 +477,22 @@ if (hasQuestions && !evaluationDone)
         user.ContactNumber = model.ContactNumber;
         user.Gender        = model.Gender;
         user.Age           = model.Age;
+
+        // Optional new profile photo: check it first, so a bad file saves nothing
+        if (profilePhoto != null && profilePhoto.Length > 0)
+        {
+            var photoError = UploadValidator.Validate(
+                profilePhoto, UploadValidator.ImageExtensions, UploadValidator.ImageMaxBytes);
+            if (photoError != null)
+            {
+                TempData["Error"] = photoError;
+                return RedirectToAction("Profile");
+            }
+
+            user.Photo = await ProfilePhotos.SaveAsync(profilePhoto, _environment.WebRootPath);
+            HttpContext.Session.SetString("UserPhoto", user.Photo);   // so the top bar updates right away
+        }
+
         user.UpdatedAt     = DateTime.UtcNow;
 
         await _db.SaveChangesAsync();

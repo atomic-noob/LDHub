@@ -40,6 +40,7 @@ public class UserApprovalService : IUserApprovalService
             RegionId      = pending.RegionId,
             OfficeId      = pending.OfficeId,
             DivisionId    = pending.DivisionId,
+            Photo         = pending.PhotoPath ?? pending.Photo,
             Status        = RecordStatus.Active,
             CreatedAt     = now,
             UpdatedAt     = now

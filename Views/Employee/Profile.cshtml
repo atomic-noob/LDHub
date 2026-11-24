@@ -1,3 +1,4 @@
+@using LDHub.Helpers
 @model LDHub.Models.User
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -36,7 +37,7 @@
                         <div class="text-center">
                             @if (!string.IsNullOrEmpty(Model.Photo))
                             {
-                                <img src="~/uploads/photos/@Model.Photo"
+                                <img src="@Url.Content("~" + ProfilePhotos.Url(Model.Photo))"
                                      class="profile-user-img img-fluid img-circle"
                                      alt="Profile Photo" />
                             }
@@ -95,9 +96,15 @@
                             <i class="fas fa-edit mr-2"></i> Edit Profile
                         </h3>
                     </div>
-                    <form asp-action="UpdateProfile" method="post">
+                    <form asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
                         @Html.AntiForgeryToken()
                         <div class="card-body">
+                            <div class="form-group">
+                                <label>Profile Photo</label>
+                                <input type="file" name="profilePhoto" class="form-control-file"
+                                       accept="image/jpeg,image/png,image/webp" />
+                                <small class="text-muted">JPG, PNG or WEBP, up to 5 MB. Leave empty to keep your current photo.</small>
+                            </div>
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="form-group">

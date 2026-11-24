@@ -51,7 +51,7 @@
                 @* Profile photo or default icon *@
                 @if (!string.IsNullOrEmpty(ViewBag.UserPhoto as string))
                 {
-                    <img src="~/uploads/photos/@ViewBag.UserPhoto" class="img-circle elevation-2" alt="Profile"
+                    <img src="@Url.Content("~" + ProfilePhotos.Url(ViewBag.UserPhoto as string))" class="img-circle elevation-2" alt="Profile"
                          style="width:30px;height:30px;object-fit:cover;" />
                 }
                 else

@@ -1,3 +1,4 @@
+@using LDHub.Helpers
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Resource Person Dashboard";
@@ -55,7 +56,7 @@
                     <div class="mr-3">
                         @if (!string.IsNullOrEmpty(user?.Photo))
                         {
-                            <img src="~/uploads/photos/@user.Photo"
+                            <img src="@Url.Content("~" + ProfilePhotos.Url(user.Photo))"
                                  class="img-circle elevation-2"
                                  style="width:60px;height:60px;object-fit:cover;border:3px solid rgba(255,255,255,.5);" />
                         }
