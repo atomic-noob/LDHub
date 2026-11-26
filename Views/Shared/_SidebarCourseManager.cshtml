@@ -23,6 +23,8 @@
                     </a>
                 </li>
 
+                <li class="nav-header">TRAINING</li>
+
                 <li class="nav-item">
                     <a asp-controller="CourseManager" asp-action="Trainings"
                        class="nav-link @((controller == "CourseManager" && action == "Trainings") || controller == "Training" ? "active" : "")">
@@ -47,6 +49,15 @@
                     </a>
                 </li>
 
+                <li class="nav-header">ASSESSMENT</li>
+
+                <li class="nav-item">
+                <a asp-controller="Evaluation" asp-action="Index"
+                class="nav-link @(controller == "Evaluation" && action == "Index" ? "active" : "")">
+                    <i class="nav-icon fas fa-clipboard-check"></i>
+                    <p>Evaluation</p>
+                </a>
+            </li>
 
                 <li class="nav-item">
                     <a asp-controller="Training" asp-action="TrainingReport"
@@ -56,20 +67,6 @@
                     </a>
                 </li>
 
-              <li class="nav-item">
-                <a asp-controller="Evaluation" asp-action="Index"
-                class="nav-link @(controller == "Evaluation" && action == "Index" ? "active" : "")">
-                    <i class="nav-icon fas fa-clipboard-check"></i>
-                    <p>Evaluation</p>
-                </a>
-            </li>
-                <li class="nav-item">
-                <a asp-controller="Employee" asp-action="Profile"
-                class="nav-link @(controller == "Employee" && action == "Profile" ? "active" : "")">
-                    <i class="nav-icon fas fa-user"></i>
-                    <p>My Profile</p>
-                </a>
-                </li>
                 <li class="nav-item">
     <a asp-controller="Certificate" asp-action="Index"
        class="nav-link @(controller == "Certificate" && action == "Index" ? "active" : "")">
@@ -78,12 +75,25 @@
     </a>
 </li>
 
-                            <li class="nav-item">
-                    <a asp-controller="Discussion" asp-action="Index" class="nav-link">
+                <li class="nav-header">COMMUNITY</li>
+
+                <li class="nav-item">
+                    <a asp-controller="Discussion" asp-action="Index" class="nav-link @(controller == "Discussion" ? "active" : "")">
                         <i class="nav-icon fas fa-comments"></i>
                         <p>Discussion Boards</p>
                     </a>
                 </li>
+
+                <li class="nav-header">ACCOUNT</li>
+
+                <li class="nav-item">
+                <a asp-controller="Employee" asp-action="Profile"
+                class="nav-link @(controller == "Employee" && action == "Profile" ? "active" : "")">
+                    <i class="nav-icon fas fa-user"></i>
+                    <p>My Profile</p>
+                </a>
+                </li>
+
             </ul>
         </nav>
     </div>

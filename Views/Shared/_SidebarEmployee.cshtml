@@ -14,25 +14,32 @@
                         <p>Dashboard</p>
                     </a>
                 </li>
+
                 <li class="nav-item">
                     <a asp-controller="Employee" asp-action="Grade" class="nav-link">
                         <i class="nav-icon fas fa-graduation-cap"></i>
                         <p>Grade</p>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a asp-controller="Employee" asp-action="Profile" class="nav-link">
-                        <i class="nav-icon fas fa-user"></i>
-                        <p>User Profile</p>
-                    </a>
-                </li>
 
-                            <li class="nav-item">
+                <li class="nav-header">COMMUNITY</li>
+
+                <li class="nav-item">
                     <a asp-controller="Discussion" asp-action="Index" class="nav-link">
                         <i class="nav-icon fas fa-comments"></i>
                         <p>Discussion Boards</p>
                     </a>
                 </li>
+
+                <li class="nav-header">ACCOUNT</li>
+
+                <li class="nav-item">
+                    <a asp-controller="Employee" asp-action="Profile" class="nav-link">
+                        <i class="nav-icon fas fa-user"></i>
+                        <p>My Profile</p>
+                    </a>
+                </li>
+
             </ul>
         </nav>
     </div>

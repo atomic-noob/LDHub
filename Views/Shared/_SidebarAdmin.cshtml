@@ -22,7 +22,6 @@ bool isLocations = controller == "Location" && (action == "Regions" || action ==
         <nav class="mt-2">
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
 
-                @* Dashboard *@
                 <li class="nav-item">
                     <a asp-controller="Admin" asp-action="Dashboard"
                        class="nav-link @(controller == "Admin" && action == "Dashboard" ? "active" : "")">
@@ -31,76 +30,8 @@ bool isLocations = controller == "Location" && (action == "Regions" || action ==
                     </a>
                 </li>
 
-                @* Manage Users *@
-                <li class="nav-item has-treeview @(isManageUsers ? "menu-open" : "")">
-                    <a href="#" class="nav-link @(isManageUsers ? "active" : "")">
-                        <i class="nav-icon fas fa-users"></i>
-                        <p>Manage Users <i class="right fas fa-angle-left"></i></p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a asp-controller="Admin" asp-action="Employees"
-                               class="nav-link @(action == "Employees" ? "active" : "")">
-                                <i class="fas fa-user-check nav-icon"></i>
-                                <p>Employees</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Admin" asp-action="PendingEmployees"
-                               class="nav-link @(action == "PendingEmployees" ? "active" : "")">
-                                <i class="fas fa-user-clock nav-icon"></i>
-                                <p>Pending Employees</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Admin" asp-action="ResourcePersons"
-                               class="nav-link @(action == "ResourcePersons" ? "active" : "")">
-                                <i class="fas fa-chalkboard-teacher nav-icon"></i>
-                                <p>Subject Matter Expert (Outsource)</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Admin" asp-action="AccountSettings"
-                            class="nav-link @(action == "AccountSettings" ? "active" : "")">
-                                <i class="nav-icon fas fa-user-shield"></i>
-                                <p>Account Settings</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
+                <li class="nav-header">TRAININGS</li>
 
-                @* Locations *@
-                <li class="nav-item has-treeview @(isLocations ? "menu-open" : "")">
-                    <a href="#" class="nav-link @(isLocations ? "active" : "")">
-                        <i class="nav-icon fas fa-map-marker-alt"></i>
-                        <p>Locations <i class="right fas fa-angle-left"></i></p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a asp-controller="Location" asp-action="Regions"
-                               class="nav-link @(action == "Regions" ? "active" : "")">
-                                <i class="fas fa-globe-asia nav-icon"></i>
-                                <p>Manage Regions</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Location" asp-action="Offices"
-                               class="nav-link @(action == "Offices" ? "active" : "")">
-                                <i class="fas fa-building nav-icon"></i>
-                                <p>Manage Offices</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a asp-controller="Location" asp-action="Divisions"
-                               class="nav-link @(action == "Divisions" ? "active" : "")">
-                                <i class="fas fa-sitemap nav-icon"></i>
-                                <p>Manage Divisions</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                @* Trainings *@
                 <li class="nav-item">
                     <a asp-controller="Training" asp-action="Index"
                       class="nav-link @(controller == "Training" && action == "Index" ? "active" : "")">
@@ -109,8 +40,7 @@ bool isLocations = controller == "Location" && (action == "Regions" || action ==
                     </a>
                 </li>
 
-                @* Free Trainings *@
-              <li class="nav-item">
+                <li class="nav-item">
                   <a asp-controller="FreeTrainings" asp-action="Index" 
    class="nav-link @(controller == "FreeTrainings" ? "active" : "")">
                         <i class="nav-icon fas fa-chalkboard"></i>
@@ -118,7 +48,48 @@ bool isLocations = controller == "Location" && (action == "Regions" || action ==
                     </a>
                 </li>
 
-                @* Announcements *@
+                <li class="nav-item">
+                <a asp-controller="Certificate" asp-action="Index"
+   class="nav-link @(controller == "Certificate" ? "active" : "")">
+                    <i class="nav-icon fas fa-certificate"></i>
+                    <p>Certificates</p>
+                </a>
+            </li>
+
+                <li class="nav-header">PEOPLE</li>
+
+                <li class="nav-item has-treeview @(isManageUsers ? "menu-open" : "")">
+                    <a href="#" class="nav-link @(isManageUsers ? "active" : "")">
+                        <i class="nav-icon fas fa-users"></i>
+                        <p>Manage Users <i class="right fas fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+<li class="nav-item">
+                            <a asp-controller="Admin" asp-action="PendingEmployees"
+                               class="nav-link @(action == "PendingEmployees" ? "active" : "")">
+                                <i class="fas fa-user-clock nav-icon"></i>
+                                <p>Pending Employees</p>
+                            </a>
+                        </li>
+<li class="nav-item">
+                            <a asp-controller="Admin" asp-action="Employees"
+                               class="nav-link @(action == "Employees" ? "active" : "")">
+                                <i class="fas fa-user-check nav-icon"></i>
+                                <p>Employees</p>
+                            </a>
+                        </li>
+<li class="nav-item">
+                            <a asp-controller="Admin" asp-action="ResourcePersons"
+                               class="nav-link @(action == "ResourcePersons" ? "active" : "")">
+                                <i class="fas fa-chalkboard-teacher nav-icon"></i>
+                                <p>Subject Matter Expert (Outsource)</p>
+                            </a>
+                        </li>
+</ul>
+                </li>
+
+                <li class="nav-header">COMMUNICATION</li>
+
                 <li class="nav-item">
                    <a asp-controller="Announcements" asp-action="Index"
    class="nav-link @(controller == "Announcements" ? "active" : "")">
@@ -132,7 +103,23 @@ bool isLocations = controller == "Location" && (action == "Regions" || action ==
                     </a>
                 </li>
 
-                @* Reports *@
+                <li class="nav-item">
+                    <a asp-controller="Faq" asp-action="Index"
+                    class="nav-link @(action == "Index" && controller == "Faq" ? "active" : "")">
+                        <i class="nav-icon fas fa-question-circle"></i>
+                        <p>FAQs</p>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a asp-controller="Discussion" asp-action="Index" class="nav-link @(controller == "Discussion" ? "active" : "")">
+                        <i class="nav-icon fas fa-comments"></i>
+                        <p>Discussion Boards</p>
+                    </a>
+                </li>
+
+                <li class="nav-header">REPORTS</li>
+
                 <li class="nav-item has-treeview @(isReports ? "menu-open" : "")">
                     <a href="#" class="nav-link @(isReports ? "active" : "")">
                         <i class="nav-icon fas fa-chart-bar"></i>
@@ -163,28 +150,48 @@ bool isLocations = controller == "Location" && (action == "Regions" || action ==
                 </ul>
                 </li>
 
-               @* FAQs *@
-                <li class="nav-item">
-                    <a asp-controller="Faq" asp-action="Index"
-                    class="nav-link @(action == "Index" && controller == "Faq" ? "active" : "")">
-                        <i class="nav-icon fas fa-question-circle"></i>
-                        <p>FAQs</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                <a asp-controller="Certificate" asp-action="Index"
-   class="nav-link @(controller == "Certificate" ? "active" : "")">
-                    <i class="nav-icon fas fa-certificate"></i>
-                    <p>Certificates</p>
-                </a>
-            </li>
+                <li class="nav-header">SETUP</li>
 
-                            <li class="nav-item">
-                    <a asp-controller="Discussion" asp-action="Index" class="nav-link">
-                        <i class="nav-icon fas fa-comments"></i>
-                        <p>Discussion Boards</p>
+                <li class="nav-item has-treeview @(isLocations ? "menu-open" : "")">
+                    <a href="#" class="nav-link @(isLocations ? "active" : "")">
+                        <i class="nav-icon fas fa-map-marker-alt"></i>
+                        <p>Locations <i class="right fas fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a asp-controller="Location" asp-action="Regions"
+                               class="nav-link @(action == "Regions" ? "active" : "")">
+                                <i class="fas fa-globe-asia nav-icon"></i>
+                                <p>Manage Regions</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Location" asp-action="Offices"
+                               class="nav-link @(action == "Offices" ? "active" : "")">
+                                <i class="fas fa-building nav-icon"></i>
+                                <p>Manage Offices</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Location" asp-action="Divisions"
+                               class="nav-link @(action == "Divisions" ? "active" : "")">
+                                <i class="fas fa-sitemap nav-icon"></i>
+                                <p>Manage Divisions</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-header">ACCOUNT</li>
+
+                <li class="nav-item">
+                    <a asp-controller="Admin" asp-action="AccountSettings"
+                       class="nav-link @(controller == "Admin" && action == "AccountSettings" ? "active" : "")">
+                        <i class="nav-icon fas fa-user-shield"></i>
+                        <p>Account Settings</p>
                     </a>
                 </li>
+
             </ul>
         </nav>
     </div>

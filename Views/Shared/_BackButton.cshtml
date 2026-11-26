@@ -7,7 +7,7 @@
         AppRoles.Admin          => Url.Action("Dashboard", "Admin"),
         AppRoles.CourseManager  => Url.Action("Dashboard", "CourseManager"),
         AppRoles.Raam           => Url.Action("Dashboard", "Raam"),
-        AppRoles.ResourcePerson => Url.Action("Dashboard", "ResourcePerson"),
+        AppRoles.ResourcePerson => Url.Action("Index", "ResourcePerson"),
         _                       => Url.Action("Dashboard", "Employee")
     } ?? "/";
 }

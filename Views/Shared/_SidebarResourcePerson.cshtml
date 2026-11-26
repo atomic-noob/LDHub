@@ -16,38 +16,48 @@
                         <p>Dashboard</p>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a asp-controller="Content" asp-action="Modules" class="nav-link">
-                        <i class="nav-icon fas fa-tachometer-alt"></i>
-                        <p>Module</p>
-                    </a>
-                </li>
+
+                <li class="nav-header">TRAINING</li>
+
                 <li class="nav-item">
                     <a asp-controller="ResourcePerson" asp-action="TrainingHistory" class="nav-link">
                         <i class="nav-icon fas fa-history"></i>
                         <p>Training History</p>
                     </a>
                 </li>
+
+                <li class="nav-item">
+                    <a asp-controller="Content" asp-action="Modules" class="nav-link">
+                        <i class="nav-icon fas fa-tachometer-alt"></i>
+                        <p>Module</p>
+                    </a>
+                </li>
+
                 <li class="nav-item">
                     <a asp-controller="Content" asp-action="TestMaker" class="nav-link">
                         <i class="nav-icon fas fa-question-circle"></i>
                         <p>Post and Pre Test</p>
                     </a>
                 </li>
-                            <li class="nav-item">
-                    <a asp-controller="Employee" asp-action="Profile" class="nav-link">
-                        <i class="nav-icon fas fa-user"></i>
-                        <p>My Profile</p>
-                    </a>
-                </li>
-              
 
-                            <li class="nav-item">
+                <li class="nav-header">COMMUNITY</li>
+
+                <li class="nav-item">
                     <a asp-controller="Discussion" asp-action="Index" class="nav-link">
                         <i class="nav-icon fas fa-comments"></i>
                         <p>Discussion Boards</p>
                     </a>
                 </li>
+
+                <li class="nav-header">ACCOUNT</li>
+
+                <li class="nav-item">
+                    <a asp-controller="Employee" asp-action="Profile" class="nav-link">
+                        <i class="nav-icon fas fa-user"></i>
+                        <p>My Profile</p>
+                    </a>
+                </li>
+
             </ul>
         </nav>
     </div>
