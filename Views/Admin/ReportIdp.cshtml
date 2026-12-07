@@ -1,8 +1,284 @@
+@model LDHub.Models.ViewModels.IdpReportViewModel
 @{
-    ViewData["Title"] = "Report IDP Page";
+    ViewData["Title"] = "IDP Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var f = Model.Filter;
+    var csvUrl = Url.Action("ReportIdpCsv", "Admin") + Context.Request.QueryString;
+
+    // Short text of the filters in use, printed above the table
+    var applied = new List<string>();
+    if (f.RegionId.HasValue)   applied.Add("Region: " + Model.Options.Regions.FirstOrDefault(x => x.Value == f.RegionId)?.Text);
+    if (f.OfficeId.HasValue)   applied.Add("Office: " + Model.Options.Offices.FirstOrDefault(x => x.Value == f.OfficeId)?.Text);
+    if (f.DivisionId.HasValue) applied.Add("Division: " + Model.Options.Divisions.FirstOrDefault(x => x.Value == f.DivisionId)?.Text);
+    if (f.Year.HasValue)       applied.Add("Year: " + f.Year);
+    if (f.StartDate.HasValue)  applied.Add("From: " + f.StartDate.Value.ToString("MMM dd, yyyy"));
+    if (f.EndDate.HasValue)    applied.Add("To: " + f.EndDate.Value.ToString("MMM dd, yyyy"));
+    if (!string.IsNullOrWhiteSpace(f.Status))           applied.Add("Status: " + f.Status);
+    if (!string.IsNullOrWhiteSpace(f.TargetCompetency)) applied.Add("Target competency: " + f.TargetCompetency);
+    if (!string.IsNullOrWhiteSpace(f.ParticipantName))  applied.Add("Participant: " + f.ParticipantName);
+    if (!string.IsNullOrWhiteSpace(f.Position))         applied.Add("Position: " + f.Position);
+    if (!string.IsNullOrWhiteSpace(f.TrainingTitle))    applied.Add("Training: " + f.TrainingTitle);
+    if (!string.IsNullOrWhiteSpace(f.CompetencyCode))   applied.Add("Competency: " + f.CompetencyCode);
+
+    int? lastUserId = null;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>This is Report IDP page welcome</p>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css" />
+    <link rel="stylesheet" href="~/plugins/select2/css/select2.min.css" />
+    <link rel="stylesheet" href="~/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css" />
+    <style>
+        #idpTable { font-size: .85rem; width: 100%; white-space: nowrap; }
+        #idpTable th { background-color: #f4f6f9; vertical-align: middle; }
+        #idpTable td { vertical-align: top; }
+        tr.new-participant td { border-top: 2px solid #6c757d !important; }
+        .print-only { display: none; }
+
+        @@media print {
+            @@page { size: landscape; margin: 10mm; }
+            .main-header, .main-sidebar, .main-footer, .content-header, .no-print,
+            .dataTables_filter, .dataTables_length, .dataTables_paginate, .dataTables_info { display: none !important; }
+            .content-wrapper { margin-left: 0 !important; }
+            .print-only { display: block !important; }
+            .dataTables_scrollBody { overflow: visible !important; height: auto !important; }
+            #idpTable { font-size: .65rem; white-space: normal; }
+        }
+    </style>
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <partial name="_BackButton" />
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="print-only text-center mb-3">
+            <div>DEPARTMENT OF ENVIRONMENT AND NATURAL RESOURCES</div>
+            <h4 class="mb-1"><strong>INDIVIDUAL DEVELOPMENT PLAN (IDP)</strong></h4>
+            <div class="small">Generated @DateTime.Today.ToString("MMMM dd, yyyy")@(applied.Any() ? " | " + string.Join(" | ", applied) : "")</div>
+        </div>
+
+        <div class="card card-primary card-outline no-print">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-filter mr-1"></i> Filter Results</h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="get" asp-action="ReportIdp" asp-controller="Admin">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>Region</label>
+                            <select name="RegionId" class="form-control select2">
+                                <option value="">All Regions</option>
+                                @foreach (var o in Model.Options.Regions)
+                                {
+                                    <option value="@o.Value" selected="@(f.RegionId == o.Value)">@o.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Office</label>
+                            <select name="OfficeId" class="form-control select2">
+                                <option value="">All Offices</option>
+                                @foreach (var o in Model.Options.Offices)
+                                {
+                                    <option value="@o.Value" selected="@(f.OfficeId == o.Value)">@o.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Division</label>
+                            <select name="DivisionId" class="form-control select2">
+                                <option value="">All Divisions</option>
+                                @foreach (var o in Model.Options.Divisions)
+                                {
+                                    <option value="@o.Value" selected="@(f.DivisionId == o.Value)">@o.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Training Start Date (From)</label>
+                            <input type="date" name="StartDate" class="form-control" value="@(f.StartDate?.ToString("yyyy-MM-dd"))" />
+                        </div>
+
+                        <div class="col-md-3 mt-3">
+                            <label>Training End Date (To)</label>
+                            <input type="date" name="EndDate" class="form-control" value="@(f.EndDate?.ToString("yyyy-MM-dd"))" />
+                        </div>
+                        <div class="col-md-3 mt-3">
+                            <label>Year (based on start date)</label>
+                            <select name="Year" class="form-control select2">
+                                <option value="">All</option>
+                                @for (var y = DateTime.Today.Year; y >= DateTime.Today.Year - 5; y--)
+                                {
+                                    <option value="@y" selected="@(f.Year == y)">@y</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3 mt-3">
+                            <label>Training Status</label>
+                            <select name="Status" class="form-control select2">
+                                <option value="">All</option>
+                                @foreach (var s in new[] { "Completed", "Ongoing", "Upcoming", "Finished" })
+                                {
+                                    <option value="@s" selected="@(f.Status == s)">@s</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3 mt-3">
+                            <label>Participant Name</label>
+                            <input type="text" name="ParticipantName" class="form-control" placeholder="Search by name..." value="@f.ParticipantName" />
+                        </div>
+
+                        <div class="col-md-3 mt-3">
+                            <label>Position</label>
+                            <input type="text" name="Position" class="form-control" placeholder="Search by position..." value="@f.Position" />
+                        </div>
+                        <div class="col-md-3 mt-3">
+                            <label>Training Title</label>
+                            <input type="text" name="TrainingTitle" class="form-control" placeholder="Search by title..." value="@f.TrainingTitle" />
+                        </div>
+                        <div class="col-md-3 mt-3">
+                            <label>Target Competency</label>
+                            <select name="TargetCompetency" class="form-control select2">
+                                <option value="">All</option>
+                                <option value="Basic" selected="@(f.TargetCompetency == "Basic")">Basic (SG 0-9)</option>
+                                <option value="Intermediate" selected="@(f.TargetCompetency == "Intermediate")">Intermediate (SG 10-16)</option>
+                                <option value="Advanced" selected="@(f.TargetCompetency == "Advanced")">Advanced (SG 17-23)</option>
+                                <option value="Superior" selected="@(f.TargetCompetency == "Superior")">Superior (SG 24+)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mt-3">
+                            <label>Competency Code / Name</label>
+                            <input type="text" name="CompetencyCode" class="form-control" placeholder="Search code or name..." value="@f.CompetencyCode" />
+                        </div>
+
+                        <div class="col-md-12 mt-3 text-right">
+                            <a asp-action="ReportIdp" asp-controller="Admin" class="btn btn-secondary">
+                                <i class="fas fa-sync-alt"></i> Reset
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header no-print">
+                <h3 class="card-title">Detailed Report <span class="text-muted">(@Model.Rows.Count rows)</span></h3>
+                <div class="card-tools">
+                    <a href="@csvUrl" class="btn btn-outline-success btn-sm" title="Download as CSV (opens in Excel)">
+                        <i class="fas fa-file-csv"></i> CSV
+                    </a>
+                    <button type="button" class="btn btn-outline-info btn-sm" onclick="window.print()" title="Print or save as PDF">
+                        <i class="fas fa-print"></i> Print / PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body">
+                @if (Model.Truncated)
+                {
+                    <div class="alert alert-warning no-print">
+                        Only the first @Model.RowLimit.ToString("N0") rows are shown. Narrow the filters to see the rest.
+                    </div>
+                }
+
+                <div class="table-responsive">
+                    <table id="idpTable" class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Participant</th>
+                                <th class="text-center">SG Level</th>
+                                <th>Target Competency</th>
+                                <th>Competency Code</th>
+                                <th>Position</th>
+                                <th>Region</th>
+                                <th>Office</th>
+                                <th>Division</th>
+                                <th>Training Title</th>
+                                <th class="text-center">Hrs</th>
+                                <th>Development Activity</th>
+                                <th>MOVs</th>
+                                <th>Success Indicator</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                var isNew = row.UserId != lastUserId;
+                                lastUserId = row.UserId;
+                                var badge = row.Status switch
+                                {
+                                    "Completed" => "badge-success",
+                                    "Ongoing"   => "badge-primary",
+                                    "Upcoming"  => "badge-info",
+                                    _           => "badge-secondary"
+                                };
+                                <tr class="@(isNew ? "new-participant" : "same-participant")">
+                                    <td>@if (isNew) { <strong>@row.FullName</strong> }</td>
+                                    <td class="text-center">@(isNew ? (row.SalaryGrade?.ToString() ?? "-") : "")</td>
+                                    <td><small>@(isNew ? row.TargetCompetency : "")</small></td>
+                                    <td><small>@row.Competency</small></td>
+                                    <td>@(isNew ? row.Position : "")</td>
+                                    <td>@(isNew ? row.Region : "")</td>
+                                    <td><small>@(isNew ? row.Office : "")</small></td>
+                                    <td><small>@(isNew ? row.Division : "")</small></td>
+                                    <td>@row.TrainingTitle</td>
+                                    <td class="text-center">@(row.Hours?.ToString() ?? "0")</td>
+                                    <td><small>@row.DevelopmentActivity</small></td>
+                                    <td><small>@row.Movs</small></td>
+                                    <td><small>@row.SuccessIndicator</small></td>
+                                    <td>@(row.StartDate?.ToString("MMM dd, yyyy"))</td>
+                                    <td>@(row.EndDate?.ToString("MMM dd, yyyy"))</td>
+                                    <td><span class="badge @badge">@row.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (!Model.Rows.Any())
+                {
+                    <p class="text-center text-muted mb-0">No records found matching your criteria.</p>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+    <script src="~/plugins/select2/js/select2.full.min.js"></script>
+    <script>
+        $(function () {
+            var table = $('#idpTable').DataTable({
+                responsive: false,
+                scrollX: true,
+                lengthChange: true,
+                autoWidth: false,
+                pageLength: 10,
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
+                ordering: false
+            });
+            $('.select2').select2({ theme: 'bootstrap4' });
+
+            // Printing should include every row, not only the page on screen
+            window.addEventListener('beforeprint', function () { table.page.len(-1).draw(false); });
+            window.addEventListener('afterprint',  function () { table.page.len(10).draw(false); });
+        });
+    </script>
+}

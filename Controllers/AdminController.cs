@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using LDHub.Models;
 using LDHub.Data;
 using LDHub.Helpers;
+using LDHub.Models.ViewModels;
 using LDHub.Services.Interfaces;
 using BCrypt.Net;
 
@@ -14,14 +15,16 @@ public class AdminController : Controller
     private readonly LoginThrottle _throttle;
     private readonly IAdminDashboardService _dashboard;
     private readonly IUserApprovalService _approvals;
+    private readonly IReportService _reports;
 
     public AdminController(AppDbContext db, LoginThrottle throttle,
-        IAdminDashboardService dashboard, IUserApprovalService approvals)
+        IAdminDashboardService dashboard, IUserApprovalService approvals, IReportService reports)
     {
         _db = db;
         _throttle = throttle;
         _dashboard = dashboard;
         _approvals = approvals;
+        _reports = reports;
     }
 
     // ── Auth check helper ─────────────────────────────────────────
@@ -526,28 +529,63 @@ public async Task<IActionResult> ToggleResourcePersonStatus(int userId)
     }
 
     // ── Reports ───────────────────────────────────────────────────
+    // ── Reports ──────────────────────────────────────────────────
+    // GET: /Admin/ReportUsers  (list of users)
     [RequireRole(AppRoles.Admin, RedirectAction = "Index", RedirectController = "Admin")]
-    public IActionResult ReportUsers()
+    public async Task<IActionResult> ReportUsers([FromQuery] UserListFilter filter)
     {
         SetViewBag();
-        return View("~/Views/Admin/ReportUsers.cshtml");
+
+        return View("~/Views/Admin/ReportUsers.cshtml", new UserListReportViewModel
+        {
+            Filter   = filter,
+            Result   = await _reports.GetUsersAsync(filter),
+            RowLimit = ReportLimits.Rows,
+            Options  = await _reports.GetOptionsAsync()
+        });
     }
 
+    // GET: /Admin/ReportUsersCsv  (same filters, downloaded for Excel)
     [RequireRole(AppRoles.Admin, RedirectAction = "Index", RedirectController = "Admin")]
-    public IActionResult ReportIdp()
+    public async Task<IActionResult> ReportUsersCsv([FromQuery] UserListFilter filter)
+    {
+        var result = await _reports.GetUsersAsync(filter);
+        return File(_reports.BuildUsersCsv(result.Rows), "text/csv; charset=utf-8",
+            $"List-of-Users-{DateTime.Today:yyyyMMdd}.csv");
+    }
+
+    // GET: /Admin/ReportIdp  (Individual Development Plan report)
+    [RequireRole(AppRoles.Admin, RedirectAction = "Index", RedirectController = "Admin")]
+    public async Task<IActionResult> ReportIdp([FromQuery] IdpFilter filter)
     {
         SetViewBag();
-        return View("~/Views/Admin/ReportIdp.cshtml");
+
+        var (rows, truncated) = await _reports.GetIdpAsync(filter, DateTime.Today);
+
+        return View("~/Views/Admin/ReportIdp.cshtml", new IdpReportViewModel
+        {
+            Filter    = filter,
+            Rows      = rows,
+            Truncated = truncated,
+            RowLimit  = ReportLimits.Rows,
+            Options   = await _reports.GetOptionsAsync()
+        });
     }
 
+    // GET: /Admin/ReportIdpCsv
     [RequireRole(AppRoles.Admin, RedirectAction = "Index", RedirectController = "Admin")]
-    public IActionResult ReportTraining()
+    public async Task<IActionResult> ReportIdpCsv([FromQuery] IdpFilter filter)
     {
-        SetViewBag();
-        return View("~/Views/Admin/ReportTraining.cshtml");
+        var (rows, _) = await _reports.GetIdpAsync(filter, DateTime.Today);
+        return File(_reports.BuildIdpCsv(rows), "text/csv; charset=utf-8",
+            $"IDP-report-{DateTime.Today:yyyyMMdd}.csv");
     }
 
-    // ── FAQs ──────────────────────────────────────────────────────
+    // The training report lives on the Training page; the menu link sends the administrator there
+    [RequireRole(AppRoles.Admin, RedirectAction = "Index", RedirectController = "Admin")]
+    public IActionResult ReportTraining() => RedirectToAction("TrainingReport", "Training");
+
+// ── FAQs ──────────────────────────────────────────────────────
     [RequireRole(AppRoles.Admin, RedirectAction = "Index", RedirectController = "Admin")]
     public IActionResult Faqs()
     {

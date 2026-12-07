@@ -54,6 +54,7 @@ builder.Services.AddScoped<ITestSessionService, TestSessionService>();
 builder.Services.AddScoped<ITrainingReportService, TrainingReportService>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IUserApprovalService, UserApprovalService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<LoginThrottle>();
 // builder.Services.AddScoped<ITrainingService, TrainingService>();
 // builder.Services.AddScoped<IModuleService, ModuleService>();
